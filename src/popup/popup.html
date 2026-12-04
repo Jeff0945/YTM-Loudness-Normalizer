@@ -1,0 +1,99 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YTM Loudness Normalizer</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main>
+    <header class="app-header">
+        <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="brand-copy">
+            <h1>YTM Loudness</h1>
+            <p>LOUDNESS NORMALIZER</p>
+        </div>
+
+        <span id="stateBadge" class="state-badge">OFF</span>
+    </header>
+
+    <section class="target-panel" aria-label="Target loudness">
+        <p class="eyebrow">TARGET LEVEL</p>
+        <p class="target-value">
+            <span id="targetValue">--</span>
+            <span class="target-unit">dB</span>
+        </p>
+        <p id="profileLabel" class="target-caption">Balanced profile</p>
+    </section>
+
+    <section class="controls-panel" aria-label="Normalization settings">
+        <div class="setting-row">
+            <div class="setting-copy">
+                <label for="enabled">Normalization</label>
+                <p>Correct playback loudness</p>
+            </div>
+
+            <input id="enabled" type="checkbox">
+        </div>
+
+        <div class="field">
+            <label for="preset">Profile</label>
+
+            <select id="preset">
+                <option value="aggressive">Aggressive (-7 dB)</option>
+                <option value="loud">Loud (-11 dB)</option>
+                <option value="balanced">Balanced (-14 dB)</option>
+                <option value="quiet">Quiet (-19 dB)</option>
+                <option value="custom">Custom</option>
+            </select>
+        </div>
+
+        <div id="customTargetSection" class="custom-target" hidden>
+            <div class="custom-heading">
+                <label for="targetDb">Custom target</label>
+                <span>-60 to -7 dB</span>
+            </div>
+
+            <div class="custom-controls">
+                <input
+                        type="range"
+                        id="targetDb"
+                        min="-60"
+                        max="-7"
+                        value="-14"
+                        step="0.1"
+                >
+
+                <input
+                        type="number"
+                        id="targetDbNumber"
+                        min="-60"
+                        max="-7"
+                        value="-14"
+                        step="0.1"
+                        aria-label="Custom target in decibels"
+                >
+            </div>
+
+            <p class="help-text">Save to apply your custom target.</p>
+
+            <button id="saveCustom" type="button">
+                Save custom target
+            </button>
+        </div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script src="popup.js" type="module"></script>
+</body>
+</html>

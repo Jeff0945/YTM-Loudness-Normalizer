@@ -27,7 +27,7 @@ This browser extension reads YouTube Music loudness metadata and applies a gain 
 2. The main content script (`src/content/content.js`) receives loudness messages and computes normalization values.
 3. The audio engine (`src/content/audio-normalizer.js`) wires the page `<video>` element into an `AudioContext` + `GainNode` graph.
 4. Gain is smoothed with `setTargetAtTime` to reduce abrupt changes.
-5. Settings are stored in extension storage and updated live from the options page.
+5. Settings are configured through the toolbar popup, stored in extension storage, and applied live.
 
 Normalization logic is based on:
 
@@ -44,9 +44,9 @@ Normalization logic is based on:
 - `src/content/stats-overlay.js` — YouTube Music nerd stats integration
 - `src/content/constants.js` — shared constants
 - `src/content/utils.js` — logging, formatting, and math helpers
-- `src/options/options.html` — options UI
-- `src/options/options.js` — options logic
-- `src/options/options.css` — options page styling
+- `src/popup/popup.html` — toolbar popup interface
+- `src/popup/popup.js` — settings controls and storage updates
+- `src/popup/popup.css` — popup styling
 - `src/manifest-chrome.json` — Chrome MV3 manifest
 - `src/manifest-firefox.json` — Firefox MV3 manifest
 - `webpack.config.cjs` — dual build output (`dist/chrome`, `dist/firefox`)
@@ -196,7 +196,7 @@ Each build contains:
 - a browser-specific `manifest.json`
 - the compiled content scripts
 - the injected script
-- the options page assets
+- the toolbar popup assets
 
 ## Load the extension
 

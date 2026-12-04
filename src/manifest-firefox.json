@@ -3,6 +3,10 @@
   "name": "YTM Loudness Normalizer",
   "version": "0.1.0",
   "description": "Normalize YouTube Music loudness to a custom target.",
+  "action": {
+    "default_title": "YTM Loudness Normalizer",
+    "default_popup": "popup/popup.html"
+  },
   "permissions": ["storage"],
   "host_permissions": ["https://music.youtube.com/*"],
   "content_scripts": [
@@ -18,10 +22,6 @@
       "matches": ["https://music.youtube.com/*"]
     }
   ],
-  "options_ui": {
-    "page": "options/options.html",
-    "open_in_tab": true
-  },
   "browser_specific_settings": {
     "gecko": {
       "id": "{8d4f8f52-2f8a-4b20-9b52-4e9d9f4d9c1a}",

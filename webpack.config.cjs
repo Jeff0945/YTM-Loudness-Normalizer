@@ -8,7 +8,7 @@ module.exports = [
     devtool: "source-map",
     entry: {
       "content/content": "./src/content/content.js",
-      "options/options": "./src/options/options.js",
+      "popup/popup": "./src/popup/popup.js",
     },
     output: {
       filename: "[name].js",
@@ -22,8 +22,8 @@ module.exports = [
             to: "manifest.json",
           },
           { from: "src/content/inject.js", to: "content/inject.js" },
-          { from: "src/options/options.html", to: "options/options.html" },
-          { from: "src/options/options.css", to: "options/options.css" },
+          { from: "src/popup/popup.html", to: "popup/popup.html" },
+          { from: "src/popup/popup.css", to: "popup/popup.css" },
         ],
       }),
     ],
@@ -34,7 +34,7 @@ module.exports = [
     devtool: "source-map",
     entry: {
       "content/content": "./src/content/content.js",
-      "options/options": "./src/options/options.js",
+      "popup/popup": "./src/popup/popup.js",
     },
     output: {
       filename: "[name].js",
@@ -48,8 +48,8 @@ module.exports = [
             to: "manifest.json",
           },
           { from: "src/content/inject.js", to: "content/inject.js" },
-          { from: "src/options/options.html", to: "options/options.html" },
-          { from: "src/options/options.css", to: "options/options.css" },
+          { from: "src/popup/popup.html", to: "popup/popup.html" },
+          { from: "src/popup/popup.css", to: "popup/popup.css" },
         ],
       }),
     ],
