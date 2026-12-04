@@ -74,14 +74,6 @@ export class MessageHandler {
   }
 
   /**
-   * Legacy helper kept for compatibility
-   */
-  static async loadUserTargetDb() {
-    const settings = await this.loadUserSettings();
-    return settings.targetDb;
-  }
-
-  /**
    * Listen for loudness messages from injected script
    */
   static onLoudnessMessage(callback) {
