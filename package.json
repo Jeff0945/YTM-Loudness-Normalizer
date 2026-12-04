@@ -1,6 +1,6 @@
 {
   "name": "ytm-loudness-normalizer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Normalize YouTube Music loudness to a custom target.",
   "type": "module",
   "scripts": {

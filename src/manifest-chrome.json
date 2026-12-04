@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YTM Loudness Normalizer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Normalize YouTube Music loudness to a custom target.",
   "action": {
     "default_title": "YTM Loudness Normalizer",
