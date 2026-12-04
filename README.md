@@ -135,6 +135,56 @@ This creates zip files under `dist/`.
 
 The build process is defined in `package.json` and `webpack.config.cjs`.
 
+## Publishing a GitHub release
+
+Official releases are published through the GitHub Actions **Release** workflow.
+
+The repository's version declarations are the single source of truth. GitHub Actions validates and publishes the version without modifying the repository's version files.
+
+### Before publishing
+
+1. Update the version in `package.json`.
+2. Update the top-level `version` and `packages[""].version` fields in `package-lock.json`.
+3. Update the `version` field in both browser manifests:
+   - `src/manifest-chrome.json`
+   - `src/manifest-firefox.json`
+4. Make sure all version declarations match and use the stable `X.Y.Z` format. Do not include the `v` prefix in these files.
+5. Commit and push the version changes to the `main` branch.
+6. Verify that the extension works in Chrome and Firefox.
+
+### Run the release workflow
+
+1. Open the repository's **Actions** tab.
+2. Select the **Release** workflow.
+3. Click **Run workflow**.
+4. Make sure the selected branch is `main`.
+5. Run the workflow. No version input is required.
+
+The workflow performs these checks before installing dependencies or building:
+
+- Validates the stable Semantic Versioning format.
+- Checks that `package.json`, `package-lock.json`, and both browser manifests use the same version.
+- Checks that the corresponding Git tag does not already exist.
+
+Once validation succeeds, the workflow:
+
+- Installs dependencies using `npm ci`.
+- Builds the production Chrome and Firefox extensions.
+- Verifies the generated manifests and required build files.
+- Packages and validates both ZIP archives.
+- Creates the corresponding `vX.Y.Z` Git tag.
+- Publishes the GitHub Release with automatically generated release notes.
+
+### Release assets
+
+Each release contains:
+
+- `ytm-loudness-normalizer-chrome-vX.Y.Z.zip`
+- `ytm-loudness-normalizer-firefox-vX.Y.Z.zip`
+
+The release tag uses the `vX.Y.Z` format, while the version declared in the project files does not include the `v` prefix.
+
+
 ### Main scripts
 
 - `npm run build` — compiles the extension into browser-specific `dist/` folders
@@ -146,11 +196,15 @@ The build process is defined in `package.json` and `webpack.config.cjs`.
 - `npm run zip:chrome`
 - `npm run zip:firefox`
 
-### Version bump helpers
+### Local version bump helpers
 
 - `npm run release:patch`
 - `npm run release:minor`
 - `npm run release:major`
+
+These commands are intended for local version bumping and packaging. They do not synchronize the browser manifest versions or publish a GitHub Release. Make sure both browser manifests are updated before using them to produce versioned local packages.
+
+For official releases, use the GitHub Actions release workflow below.
 
 If you want a single command that performs the full technical build and packaging process, use:
 

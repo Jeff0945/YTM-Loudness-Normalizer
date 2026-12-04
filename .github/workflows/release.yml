@@ -1,0 +1,208 @@
+
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Require main branch
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Releases must be run from the main branch."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Validate version declarations and tag
+        id: release
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const { spawnSync } = require("node:child_process");
+
+          function readJson(path) {
+            return JSON.parse(fs.readFileSync(path, "utf8"));
+          }
+
+          const packageJson = readJson("package.json");
+          const packageLock = readJson("package-lock.json");
+          const chromeManifest = readJson("src/manifest-chrome.json");
+          const firefoxManifest = readJson("src/manifest-firefox.json");
+
+          const version = packageJson.version;
+          const stableVersionPattern =
+            /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+          if (
+            typeof version !== "string" ||
+            !stableVersionPattern.test(version)
+          ) {
+            throw new Error(
+              `Invalid release version: ${version}. Expected X.Y.Z.`,
+            );
+          }
+
+          const declarations = [
+            ["package-lock.json version", packageLock.version],
+            [
+              "package-lock.json root package version",
+              packageLock.packages?.[""]?.version,
+            ],
+            ["Chrome manifest version", chromeManifest.version],
+            ["Firefox manifest version", firefoxManifest.version],
+          ];
+
+          for (const [source, declaredVersion] of declarations) {
+            if (declaredVersion !== version) {
+              throw new Error(
+                `${source} is ${declaredVersion}; expected ${version}.`,
+              );
+            }
+          }
+
+          const tag = `v${version}`;
+
+          const tagCheck = spawnSync(
+            "git",
+            [
+              "ls-remote",
+              "--refs",
+              "origin",
+              `refs/tags/${tag}`,
+            ],
+            { encoding: "utf8" },
+          );
+
+          if (tagCheck.error) {
+            throw tagCheck.error;
+          }
+
+          if (tagCheck.status !== 0) {
+            throw new Error(
+              `Unable to check remote tags: ${tagCheck.stderr}`,
+            );
+          }
+
+          if (tagCheck.stdout.trim()) {
+            throw new Error(`Release tag ${tag} already exists.`);
+          }
+
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `version=${version}\ntag=${tag}\n`,
+          );
+
+          console.log(`Validated release version ${version} (${tag}).`);
+          NODE
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production extensions
+        run: npm run build
+
+      - name: Verify production outputs
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+
+          const expectedVersion = process.env.VERSION;
+
+          const requiredFiles = [
+            "content/content.js",
+            "content/inject.js",
+            "popup/popup.html",
+            "popup/popup.js",
+            "popup/popup.css",
+          ];
+
+          for (const browser of ["chrome", "firefox"]) {
+            const directory = `dist/${browser}`;
+            const manifestPath = `${directory}/manifest.json`;
+            const manifest = JSON.parse(
+              fs.readFileSync(manifestPath, "utf8"),
+            );
+
+            if (manifest.version !== expectedVersion) {
+              throw new Error(
+                `${manifestPath}: expected ${expectedVersion}, got ${manifest.version}`,
+              );
+            }
+
+            for (const file of requiredFiles) {
+              const path = `${directory}/${file}`;
+
+              if (!fs.existsSync(path)) {
+                throw new Error(`Missing build output: ${path}`);
+              }
+            }
+          }
+
+          console.log("Chrome and Firefox build outputs verified.");
+          NODE
+
+      - name: Install archive utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zip unzip
+
+      - name: Package and verify archives
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist/release
+
+          chrome_archive="ytm-loudness-normalizer-chrome-v${VERSION}.zip"
+          firefox_archive="ytm-loudness-normalizer-firefox-v${VERSION}.zip"
+
+          (
+            cd dist/chrome
+            zip -qr "../release/${chrome_archive}" .
+          )
+
+          (
+            cd dist/firefox
+            zip -qr "../release/${firefox_archive}" .
+          )
+
+          unzip -t "dist/release/${chrome_archive}"
+          unzip -t "dist/release/${firefox_archive}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            "dist/release/ytm-loudness-normalizer-chrome-v${VERSION}.zip" \
+            "dist/release/ytm-loudness-normalizer-firefox-v${VERSION}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
